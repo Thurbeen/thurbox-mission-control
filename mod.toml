@@ -1,7 +1,7 @@
 # Mission control: every session as a live tile, in the centre, on alt+o.
 #
 #     thurbox-cli mod install git+https://github.com/Thurbeen/thurbox-mission-control
-#     thurbox-cli mod remove mission-control
+#     thurbox-cli mod remove git+https://github.com/Thurbeen/thurbox-mission-control
 #
 # It places itself as a switch alternate of the centre slot, so it needs no
 # layout edit, and it asks for no capability.
@@ -15,4 +15,4 @@ pane = { source = "plugins/30_mission_control.lua", path = "mods/30_mission-cont
 media = "https://github.com/Thurbeen/thurbox-mission-control/releases/download/v0.1.0/demo.gif"
 media_alt = "Six sessions as live tiles: alt+o opens the grid, v cycles three layouts, a click types into one tile, enter opens it"
 platforms = ["Linux", "macOS"]
-notes = "Global key alt+o. In the pane: h j k l or the arrows, g G, pageup pagedown, n, v, enter, esc; every key is rebindable. Declares no capability. Needs thurbox 3.38.0; typing into a tile needs a thurbox that publishes thurbox.focused_surfaces."
+notes = "Global key alt+o. In the pane: h j k l or the arrows, g G, pageup pagedown, n, v, enter, esc; every key is rebindable. Declares no capability. Needs thurbox 3.38.0 or later; typing into a tile needs a thurbox that publishes thurbox.focused_surfaces."
