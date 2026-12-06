@@ -72,8 +72,11 @@ button.
 - Click `release` in the footer, or run `mission.release` from the `Ctrl+P` palette, to
   give the keys back to the tiles. `alt+o` still leaves.
 - Double-click a tile to open its session in the agent pane.
-- The wheel scrolls back the tile under the pointer. A `N↑` count in its corner
-  says how far.
+- The tile under the pointer is lit, apart from the cursor's tile.
+- The wheel over a tile's terminal scrolls that terminal back and forward. A
+  `N↑` count in its corner says how far.
+- The wheel anywhere else, such as the filmstrip's small tiles, the header or
+  the footer, moves the cursor, as `up` and `down` do.
 - Click `layout`, `page` or any other footer pill to run it.
 
 The `Ctrl+P` palette also offers `mission.engage`, which types into the tile under the
@@ -86,9 +89,10 @@ It declares none: no `run`, no `files`, no `sessions`, no `program`. It reads
 sessions, metrics and the theme from the snapshot, and writes only the
 selection, the focus and whether the session list is shown.
 
-`thurbox-cli mod check` prints one warning for it: `on_click handles gestures
-that are not advertised as catalog actions`. thurbox gives that warning for any
-installed mod that handles clicks. Each click here also has a palette action.
+`thurbox-cli mod check` on 3.38 prints one warning for it: `on_click handles
+gestures that are not advertised as catalog actions`. 3.38 gives that warning
+for any installed mod that handles clicks. Later versions check the mouse
+baseline instead (hover, click, wheel), and report nothing for this mod.
 
 ## What to know before you install it
 

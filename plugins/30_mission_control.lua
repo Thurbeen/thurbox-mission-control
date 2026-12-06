@@ -1,4 +1,5 @@
 local panels = require("lib.panels")
+local hover = require("lib.hover")
 local theme = require("lib.theme")
 local ui = require("lib.ui")
 local widgets = require("lib.widgets")
@@ -34,6 +35,7 @@ local BAND_TINT_HIGH = 0.4
 local PILL_TINT = 0.22
 local HIDDEN_SESSIONS_KEY = "mission.hid_sessions"
 local TILE_ID_PREFIX = "mission-tile:"
+local CHIP_ID_PREFIX = "mission-chip:"
 local SCROLL_LINES = 3
 local SCROLL_MAX = 2000
 
@@ -97,8 +99,24 @@ local function tile_id(session)
   return TILE_ID_PREFIX .. session.id
 end
 
+local function chip_id(session)
+  return CHIP_ID_PREFIX .. session.id
+end
+
+local function after_prefix(id, prefix)
+  return id and id:sub(1, #prefix) == prefix and id:sub(#prefix + 1) or nil
+end
+
+local function live_session_of_id(id)
+  return after_prefix(id, TILE_ID_PREFIX)
+end
+
 local function session_of_tile_id(id)
-  return id and id:sub(1, #TILE_ID_PREFIX) == TILE_ID_PREFIX and id:sub(#TILE_ID_PREFIX + 1) or nil
+  return after_prefix(id, TILE_ID_PREFIX) or after_prefix(id, CHIP_ID_PREFIX)
+end
+
+local function hovered(session)
+  return hover.id(tile_id(session)) or hover.id(chip_id(session))
 end
 
 local function scroll_of(id)
@@ -122,7 +140,9 @@ local function tile_frame(session, focused, ctx)
     },
     border_type = thick and "thick" or "rounded",
     border_style = {
-      fg = engaged(session) and theme.accent_bright or border_colour(status, focused, blocked),
+      fg = engaged(session) and theme.accent_bright
+        or (not focused and hovered(session) and theme.text)
+        or border_colour(status, focused, blocked),
     },
   }
   local corner = {}
@@ -248,7 +268,7 @@ local function tile(session, focused, ctx, size, live)
   if size.rows < COMPACT_TILE_ROWS then
     return {
       type = "box",
-      id = tile_id(session),
+      id = chip_id(session),
       fill = 1,
       frame = frame,
       children = { said_line(session, inner) },
@@ -257,7 +277,7 @@ local function tile(session, focused, ctx, size, live)
   local with_surface = live and size.rows >= FULL_TILE_MIN_ROWS
   return {
     type = "box",
-    id = tile_id(session),
+    id = with_surface and tile_id(session) or chip_id(session),
     fill = 1,
     frame = frame,
     children = tile_rows(session, ctx, inner, with_surface, size.rows),
@@ -844,8 +864,7 @@ return {
   end,
 
   on_scroll = function(wheel)
-    local hovered = session_of_tile_id(thurbox.hover and thurbox.hover.id)
-    local session = hovered or (cursor_session() or {}).id
+    local session = live_session_of_id(thurbox.hover and thurbox.hover.id)
     if not session then
       return false
     end
