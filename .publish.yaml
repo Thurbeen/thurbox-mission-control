@@ -14,6 +14,9 @@ gate:
       - selene .
       - stylua --check .
     fix: stylua .
+  - name: independence
+    run:
+      - tests/independence.sh
   - name: e2e
     run:
       - tests/e2e/mission_control.sh

@@ -14,3 +14,9 @@ repos:
         language: system
         pass_filenames: false
         files: \.lua$
+      - id: independence
+        name: independence
+        entry: tests/independence.sh
+        language: system
+        pass_filenames: false
+        always_run: true
