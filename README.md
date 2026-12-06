@@ -45,7 +45,7 @@ filmstrip's small tiles are always compact.
 ## Keys
 
 All of them are declared in the mod, so `ui.json` `bindings` or `F1` can rebind
-them, and the command palette (`ctrl+space`) lists them. They follow the keymap
+them, and thurbox's `Ctrl+P` palette lists them. They follow the keymap
 the thurbox look mods share.
 
 | Key | What it does |
@@ -69,14 +69,14 @@ button.
   mission control. The tile's border turns bright, a `keys go to <name>` band
   replaces its last line, and the caret moves into it. Every key goes to that
   session, `esc` included. The other tiles stay live around it.
-- Click `release` in the footer, or run `mission.release` from the palette, to
+- Click `release` in the footer, or run `mission.release` from the `Ctrl+P` palette, to
   give the keys back to the tiles. `alt+o` still leaves.
 - Double-click a tile to open its session in the agent pane.
 - The wheel scrolls back the tile under the pointer. A `N↑` count in its corner
   says how far.
 - Click `layout`, `page` or any other footer pill to run it.
 
-The palette also offers `mission.engage`, which types into the tile under the
+The `Ctrl+P` palette also offers `mission.engage`, which types into the tile under the
 cursor. The shared keymap gives no key to it or to `mission.release`. Bind one in
 `ui.json` if you want one.
 
