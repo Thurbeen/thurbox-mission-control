@@ -137,7 +137,7 @@ capability and exposes no file or CLI.
 - It conflicts with any other mod that takes `alt+o`.
 - On 3.38.0, `thurbox-cli mod check` prints one warning: `on_click handles
   gestures that are not advertised as catalog actions`. It gives that warning
-  for any mod that handles clicks.
+  for any mod that handles clicks. 3.40.0 prints none.
 
 ## Develop
 
