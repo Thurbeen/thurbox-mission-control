@@ -70,7 +70,17 @@ cleanup() {
   for socket in "$TMUX_TMPDIR"/tmux-*/*; do
     [ -S "$socket" ] && tmux -S "$socket" kill-server >/dev/null 2>&1 || true
   done
-  if [ -n "${KEEP:-}" ]; then echo "sandbox kept at $ROOT"; else rm -rf "$ROOT"; fi
+  if [ -n "$MANAGER" ]; then
+    for _ in $(seq 50); do
+      kill -0 -- "-$MANAGER" 2>/dev/null || break
+      sleep 0.1
+    done
+  fi
+  if [ -n "${KEEP:-}" ]; then
+    echo "sandbox kept at $ROOT"
+  else
+    rm -rf "$ROOT" 2>/dev/null || { sleep 1; rm -rf "$ROOT"; } || true
+  fi
 }
 trap cleanup EXIT INT TERM
 
