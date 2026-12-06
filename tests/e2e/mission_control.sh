@@ -134,7 +134,50 @@ wheel_up() {
   [ -n "$at" ] || die "nothing on screen matches '$1' to scroll over"
   read -r x y <<<"$at"
   type_text $'\e'"[<35;$x;${y}M"
+  sleep 0.3
   for _ in $(seq "${3:-1}"); do type_text $'\e'"[<64;$x;${y}M"; done
+}
+TILE_PROBE='(?<=[╭┏] . )probe '
+TILE_SECOND='(?<=[╭┏] . )second '
+# One wheel report at a match: 64 is up, 65 is down.
+wheel_at() {
+  local at x y
+  at="$(locate "$1" "$2")"
+  [ -n "$at" ] || die "nothing on screen matches '$1' to scroll over"
+  read -r x y <<<"$at"
+  type_text $'\e'"[<35;$x;${y}M"
+  sleep 0.3
+  for _ in $(seq "$3"); do type_text $'\e'"[<$4;$x;${y}M"; done
+}
+point_at() {
+  local at x y
+  at="$(locate "$1" "${2:-0}")"
+  [ -n "$at" ] || die "nothing on screen matches '$1' to point at"
+  read -r x y <<<"$at"
+  type_text $'\e'"[<35;$x;${y}M"
+}
+# The SGR a tile's top-left corner is drawn with, read off the coloured frame.
+border_sgr() {
+  tmux -L "$SOCKET" capture-pane -p -e -t mission | python3 -c '
+import re, sys
+name = " " + sys.argv[1] + " "
+for line in sys.stdin.read().split("\n"):
+    plain = re.sub(r"\x1b\[[0-9;:]*m", "", line)
+    if name not in plain:
+        continue
+    sgr, corner = "", None
+    for token in re.split(r"(\x1b\[[0-9;:]*m)", line):
+        if token.startswith("\x1b["):
+            sgr = sgr + token if token != "\x1b[0m" else ""
+            continue
+        for char in token:
+            if char in "╭┏":
+                corner = sgr
+        if name in token:
+            break
+    print(corner or "")
+    break
+' "$1"
 }
 # The cursor tile has a heavy border: the nearest corner left of its title is ┏.
 thick() {
@@ -254,10 +297,10 @@ send n
 wait_thick probe second "n did not jump to the session that needs you"
 
 log "the mouse: a title click, the wheel, the layout pill"
-click ' second '
+click "$TILE_SECOND"
 wait_thick second probe "a click on second's title did not move the cursor"
-wheel_up ' probe ' 4 9
-wait_for ' probe .*↑' "the wheel did not scroll probe's terminal back"
+wheel_up "$TILE_PROBE" 4 9
+wait_for ' probe [━─]+ [0-9]+↑' "the wheel did not scroll probe's terminal back"
 click 'layout'
 wait_for 'focus \+ filmstrip' "the layout pill did not switch to the filmstrip"
 click 'layout'
@@ -265,15 +308,57 @@ wait_for '2×2 pages' "the layout pill did not switch to pages"
 click 'layout'
 wait_for 'grid 3×2' "the layout pill did not come back to the grid"
 
+log "hover lights the tile under the pointer, apart from the cursor"
+send g
+wait_thick probe second "g did not put the cursor on probe"
+point_at 'layout'
+sleep 0.5
+resting="$(border_sgr second)"
+point_at "$TILE_SECOND"
+for _ in $(seq 50); do
+  [ "$(border_sgr second)" != "$resting" ] && break
+  sleep 0.2
+done
+[ "$(border_sgr second)" != "$resting" ] || die "the tile under the pointer is not lit"
+thick second && die "hovering second gave it the cursor's border"
+point_at 'layout'
+for _ in $(seq 50); do
+  [ "$(border_sgr second)" = "$resting" ] && break
+  sleep 0.2
+done
+[ "$(border_sgr second)" = "$resting" ] || die "the hover light stayed after the pointer left"
+
+log "the wheel: over a terminal it scrolls it both ways, elsewhere it moves the cursor"
+send g
+wait_thick probe second "g did not put the cursor back on probe"
+wheel_at "$TILE_PROBE" 4 9 65
+wait_gone ' probe [━─]+ [0-9]+↑' "the wheel down did not scroll probe's terminal back to live"
+wheel_at 'layout' 0 1 65
+wait_thick second probe "the wheel down away from a terminal did not move the cursor"
+wheel_at 'layout' 0 1 64
+wait_thick probe second "the wheel up away from a terminal did not move the cursor"
+
+log "the wheel over the filmstrip moves the cursor"
+click 'layout'
+wait_for 'focus \+ filmstrip' "the layout pill did not switch to the filmstrip"
+wheel_at "$TILE_SECOND" 0 1 65
+wait_thick second probe "the wheel down over the filmstrip did not move the cursor"
+wheel_at "$TILE_PROBE" 0 1 64
+wait_thick probe second "the wheel up over the filmstrip did not move the cursor"
+click 'layout'
+wait_for '2×2 pages' "the layout pill did not switch to pages"
+click 'layout'
+wait_for 'grid 3×2' "the layout pill did not come back to the grid"
+
 log "a click in second's terminal"
-click ' second ' 4
+click "$TILE_SECOND" 4
 if [ "$TYPING" = 1 ]; then
   wait_for 'release' "a click in second's terminal did not hand it the keyboard"
   type_text "echo tb-in-\"\"place"
   send Enter
   wait_for 'tb-in-place' "the typing did not reach second"
   [ "$(capture | grep -o 'tb-in-place' | wc -l)" = 1 ] || die "the typing reached more than one terminal"
-  second_col="$(locate ' second ' | cut -d' ' -f1)"
+  second_col="$(locate "$TILE_SECOND" | cut -d' ' -f1)"
   typed_col="$(locate 'tb-in-place' | cut -d' ' -f1)"
   [ "$typed_col" -ge $((second_col - 2)) ] || die "the typing landed left of second's tile"
   click 'release'
@@ -291,7 +376,7 @@ else
 fi
 
 log "a double click opens a session in the agent pane"
-click ' second ' 0 2
+click "$TILE_SECOND" 0 2
 wait_header second "a double click did not open second in the agent pane"
 
 log "enter opens the cursor's session; reopening starts on the selection"
@@ -382,7 +467,7 @@ if [ "$TYPING" = 1 ]; then
     send M-o
     wait_for 'Mission control' "alt+o did not open mission control"
     pick_layout 'grid 3×2'
-    click ' second ' 4
+    click "$TILE_SECOND" 4
     wait_for 'release' "a click in second's terminal did not hand it the keyboard"
     case "$way" in
       alt+o) send M-o ;;
