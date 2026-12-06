@@ -1,0 +1,12 @@
+# `thurbox.yml` is a copy of the one in the thurbox release CI pins
+# (THURBOX_TAG): the mod VM's standard library and the published `thurbox.*`
+# shape. A pane that reaches for `os`, `io` or a misspelt field fails here.
+std = "thurbox"
+exclude = ["tests/**"]
+
+[lints]
+unused_variable = "warn"
+shadowing = "allow"
+almost_swapped = "deny"
+undefined_variable = "deny"
+unscoped_variables = "deny"

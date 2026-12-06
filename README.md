@@ -1,0 +1,117 @@
+# thurbox-mission-control
+
+Every thurbox session at once, each as a live tile. Press `alt+o` and the
+centre of the screen turns into a wall of tiles. The session list folds away
+while it is open and comes back when you leave.
+
+![Six sessions as live tiles: alt+o opens the grid, v cycles three layouts, a click types into one tile, enter opens it](https://github.com/Thurbeen/thurbox-mission-control/releases/download/v0.1.0/demo.gif)
+
+[The same demo as a video](https://github.com/Thurbeen/thurbox-mission-control/releases/download/v0.1.0/demo.mp4)
+
+## Install and remove
+
+```bash
+thurbox-cli mod install git+https://github.com/Thurbeen/thurbox-mission-control
+thurbox-cli mod remove mission_control
+```
+
+The install needs no `layout.lua` edit. The pane shares the `center` slot with
+the agent pane as a switch alternate. The agent stays the default, so the screen
+looks the same until you press `alt+o`. A `Mission` pill in the action band
+names the key.
+
+## Requirements
+
+- thurbox 3.38.0 or later, on Linux or macOS.
+- Typing into a tile needs a thurbox that publishes `thurbox.focused_surfaces`.
+  3.38.0 does not; on it, a click in a tile's terminal only moves the cursor,
+  so no keystroke can reach the wrong session. Everything else works.
+- It conflicts with any other mod that takes `alt+o`.
+
+## What a tile shows
+
+- the session's terminal, painted live;
+- its repository and agent, and a context gauge on a tile at least 32 columns
+  wide once the agent reports context use;
+- what the agent last said about itself;
+- a border in the colour of the session's state, and how long it has been in
+  that state.
+
+A blocked tile names what it waits for on a tinted band, and the band and its
+border pulse while the interface animates. A tile too short for three rows of
+terminal goes compact: its title, repository and last line, no terminal. The
+filmstrip's small tiles are always compact.
+
+## Keys
+
+All of them are declared in the mod, so `ui.json` `bindings` or `F1` can rebind
+them, and the command palette (`ctrl+space`) lists them. They follow the keymap
+the thurbox look mods share.
+
+| Key | What it does |
+|---|---|
+| `alt+o` | open mission control, or go back to where you were |
+| `esc` | leave mission control |
+| `h` `j` `k` `l` or the arrows | move between tiles |
+| `g` `G` | the first or last tile |
+| `pageup` `pagedown` | the previous or next page of tiles; one tile in the filmstrip |
+| `n` | the next session that needs you |
+| `v` | next layout: a 3×2 grid, one large tile with a filmstrip of the others, 2×2 pages for small terminals |
+| `enter` | open the selected session in the agent pane |
+
+The footer shows the keys that work at that moment, and each of its pills is a
+button.
+
+## Mouse, and typing into a tile
+
+- Click a tile's title to put the cursor on it.
+- Click inside a tile's terminal to type into that session without leaving
+  mission control. The tile's border turns bright, a `keys go to <name>` band
+  replaces its last line, and the caret moves into it. Every key goes to that
+  session, `esc` included. The other tiles stay live around it.
+- Click `release` in the footer, or run `mission.release` from the palette, to
+  give the keys back to the tiles. `alt+o` still leaves.
+- Double-click a tile to open its session in the agent pane.
+- The wheel scrolls back the tile under the pointer. A `N↑` count in its corner
+  says how far.
+- Click `layout`, `page` or any other footer pill to run it.
+
+The palette also offers `mission.engage`, which types into the tile under the
+cursor. The shared keymap gives no key to it or to `mission.release`. Bind one in
+`ui.json` if you want one.
+
+## Capabilities
+
+It declares none: no `run`, no `files`, no `sessions`, no `program`. It reads
+sessions, metrics and the theme from the snapshot, and writes only the
+selection, the focus and whether the session list is shown.
+
+`thurbox-cli mod check` prints one warning for it: `on_click handles gestures
+that are not advertised as catalog actions`. thurbox gives that warning for any
+installed mod that handles clicks. Each click here also has a palette action.
+
+## What to know before you install it
+
+- A live tile is the session's real terminal at the tile's size. Opening mission
+  control resizes each shown session to its tile, and `enter` resizes the zoomed
+  one back to the agent pane. The others keep their tile size until something
+  shows them again, and anyone else attached to those sessions sees that size.
+  Agents redraw on each resize, as they do when you resize the window.
+- The context gauge appears only for agents that report context use.
+- A tile you type into is the session's real terminal. Answer a blocked prompt
+  there the way you would in the agent pane.
+
+## Tests
+
+| Command | Proves |
+|---|---|
+| `selene . && stylua --check .` | The Lua is sound and stays inside the mod sandbox |
+| `tests/e2e/mission_control.sh` | Installed from git into a real thurbox with two real Fleet sessions: the tiles, every key, the mouse, typing into one tile only (or, on 3.38.0, a click that only moves the cursor), and `mod remove` |
+
+The end-to-end script needs tmux, python3, git and the binaries of a thurbox
+release (`thurbox`, `thurbox-cli`, `fleet`, `runtime-mux`, `workspace-git`) on
+`PATH`, or `THURBOX_BIN` naming their directory. It runs under a throwaway HOME.
+
+## License
+
+MIT

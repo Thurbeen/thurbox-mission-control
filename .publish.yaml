@@ -1,0 +1,29 @@
+version: 1
+
+forge: github
+base: main
+
+review:
+  rules:
+    - AGENTS.md
+    - README.md
+
+gate:
+  - name: lint
+    run:
+      - selene .
+      - stylua --check .
+    fix: stylua .
+  - name: e2e
+    run:
+      - tests/e2e/mission_control.sh
+    instructions: >-
+      Needs tmux, python3, and `thurbox`, `thurbox-cli`, `fleet`,
+      `runtime-mux` and `workspace-git` on PATH (or THURBOX_BIN naming the
+      directory that holds them all) at the version CI pins in
+      .github/workflows/ci.yml. It runs under a throwaway HOME and refuses an
+      interface outside it.
+
+ci:
+  required: true
+  timeout: 15m
