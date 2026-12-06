@@ -7,6 +7,13 @@ at once, each as a live tile, on `alt+o`.
 
 [The same demo as a video](https://github.com/Thurbeen/thurbox-mission-control/releases/download/v0.1.0/demo.mp4)
 
+Each tile shows the session's live terminal, its repository and agent, what
+the agent last said, and how long it has been in its state. The border takes
+the colour of that state. A tile at least 26 columns wide adds a context gauge
+when the agent reports context use. A blocked tile pulses and names what it
+waits for. A tile too short for 3 rows of terminal, and every filmstrip tile,
+shows no terminal.
+
 ## Install
 
 ```sh
@@ -20,13 +27,6 @@ No layout edit. The pane is a switch alternate of the `center` slot, so the
 agent pane stays the default until you press `alt+o`. A `Mission` pill in the
 action band names the key. While mission control is open, the session list
 folds away; it comes back when you leave.
-
-Each tile shows the session's live terminal, its repository and agent, what
-the agent last said, and how long it has been in its state. The border takes
-the colour of that state. A tile at least 26 columns wide adds a context gauge
-when the agent reports context use. A blocked tile pulses and names what it
-waits for. A tile too short for 3 rows of terminal, and every filmstrip tile,
-shows no terminal.
 
 ## Keys and palette actions
 
@@ -56,7 +56,7 @@ Mouse:
 | Click inside a tile's terminal | Type into that session (see below) |
 | Double-click a tile | Open its session in the agent pane |
 | Point at a tile | Light its border, unless it has the cursor |
-| Wheel over a tile's terminal | Scroll that terminal; a `N↑` count shows how far |
+| Wheel over a tile that shows a terminal | Scroll that terminal; a `N↑` count shows how far |
 | Wheel anywhere else | Move the cursor, as `up` and `down` do |
 | Click a footer pill | Run it |
 
@@ -64,7 +64,8 @@ Typing into a tile: the border turns bright, a `keys go to <name>` band
 replaces the last line, and every key goes to that session, `esc` included.
 Click `release` in the footer or run `mission.release` to stop. `alt+o` still
 leaves. On a thurbox without `thurbox.focused_surfaces`, such as 3.38.0, a
-click in the terminal only moves the cursor.
+click in the terminal only moves the cursor, so no key reaches the wrong
+session.
 
 ## Settings
 
