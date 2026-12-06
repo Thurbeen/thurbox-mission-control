@@ -45,8 +45,7 @@ filmstrip's small tiles are always compact.
 ## Keys
 
 All of them are declared in the mod, so `ui.json` `bindings` or `F1` can rebind
-them, and thurbox's `Ctrl+P` palette lists them. They follow the keymap
-the thurbox look mods share.
+them, and thurbox's `Ctrl+P` palette lists them.
 
 | Key | What it does |
 |---|---|
