@@ -62,10 +62,11 @@ Mouse:
 
 Typing into a tile: the border turns bright, a `keys go to <name>` band
 replaces the last line, and every key goes to that session, `esc` included.
-Click `release` in the footer or run `mission.release` to stop. `alt+o` still
-leaves. On a thurbox without `thurbox.focused_surfaces`, such as 3.38.0, a
-click in the terminal only moves the cursor, so no key reaches the wrong
-session.
+The tile is the session's real terminal, so you can answer a blocked prompt
+there as in the agent pane. Click `release` in the footer or run
+`mission.release` to stop. `alt+o` still leaves. On a thurbox without
+`thurbox.focused_surfaces`, such as 3.38.0, a click in the terminal only moves
+the cursor, so no key reaches the wrong session.
 
 ## Settings
 
