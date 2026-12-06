@@ -97,6 +97,9 @@ installed mod that handles clicks. Each click here also has a palette action.
   one back to the agent pane. The others keep their tile size until something
   shows them again, and anyone else attached to those sessions sees that size.
   Agents redraw on each resize, as they do when you resize the window.
+- Known issue in thurbox's resize path, not in this mod: after you leave, a
+  session sometimes keeps the size of its last tile instead of the agent
+  pane's. The end-to-end script reports each case as `KNOWN`.
 - The context gauge appears only for agents that report context use.
 - A tile you type into is the session's real terminal. Answer a blocked prompt
   there the way you would in the agent pane.

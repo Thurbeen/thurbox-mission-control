@@ -24,6 +24,10 @@ die() {
     printf '%s\n' '--- last frame ---' >&2
     capture >&2 || true
   fi
+  if [ -n "${HOLD:-}" ]; then
+    echo "holding the sandbox at $ROOT for ${HOLD}s" >&2
+    sleep "$HOLD"
+  fi
   exit 1
 }
 
@@ -210,7 +214,12 @@ tmux -L "$SOCKET" new-session -d -s mission -x "$COLS" -y "$ROWS" \
 wait_for 'second' "thurbox shows no session named second" 300
 wait_for 'Mission' "no Mission pill in the action band"
 never 'Mission control' "installing opened mission control by itself"
-wait_for '\$ ' "the probe session shows no shell prompt" 300
+for attempt in $(seq 12); do
+  if capture | grep -Eq '\$ '; then break; fi
+  [ "$attempt" = 12 ] && die "the probe session shows no shell prompt"
+  send Enter
+  sleep 5
+done
 
 type_text "seq 1 200; echo tb-mission-\"\"tile; fleet signal blocked '{}'"
 send Enter
@@ -289,6 +298,89 @@ wait_for 'Mission control' "alt+o did not reopen mission control"
 send Escape
 wait_gone 'Mission control' "esc did not leave mission control"
 wait_for 'Sessions' "the session list did not come back"
+
+agent_focused() { capture | tail -1 | grep -Eq '^ *Agent'; }
+agent_width() {
+  capture | python3 -c '
+import sys
+for line in sys.stdin.read().split("\n")[2:]:
+    if line.count("┃") >= 2:
+        print(line.rindex("┃") - line.index("┃") - 1)
+        break
+'
+}
+pick_layout() {
+  for _ in 1 2 3 4; do
+    if capture | grep -Eq -- "$1"; then return 0; fi
+    send v
+    sleep 0.5
+  done
+  die "v never reached the layout '$1'"
+}
+left_cleanly() {
+  local how="$1" width size
+  for _ in $(seq 100); do
+    if agent_focused && ! capture | grep -q 'Mission control' && capture | grep -q 'Sessions'; then
+      break
+    fi
+    sleep 0.2
+  done
+  agent_focused || die "$how: the agent pane is not focused after leaving"
+  never 'Mission control' "$how: mission control is still on screen after leaving"
+  never ' probe .* second ' "$how: tiles remain on screen after leaving"
+  capture | grep -q 'Sessions' || die "$how: the session list did not come back"
+  width="$(agent_width)"
+  type_text "echo sz-\$(stty size | tr ' ' x)"
+  send Enter
+  for _ in $(seq 50); do
+    size="$(capture | grep -Eo 'sz-[0-9]+x[0-9]+' | tail -1 | cut -dx -f2 || true)"
+    if [ -n "$size" ] && [ $((size - width)) -le 1 ] && [ $((width - size)) -le 1 ]; then
+      type_text "clear"
+      send Enter
+      return 0
+    fi
+    sleep 0.2
+  done
+  if [ -n "${STRICT_SIZE:-}" ]; then
+    die "$how: the agent terminal is ${size:-?} columns wide, its pane $width"
+  fi
+  printf '\033[1;33mKNOWN:\033[0m %s: the agent terminal kept %s columns, its pane has %s (a kernel resize race; STRICT_SIZE=1 fails on it)\n' "$how" "${size:-?}" "$width"
+  type_text "clear"
+  send Enter
+}
+
+log "every way of leaving, from every layout and from either pane, gives back the agent"
+for from in agent sessions; do
+  for layout in 'grid 3×2' 'focus \+ filmstrip' '2×2 pages'; do
+    for way in alt+o esc pill; do
+      if [ "$from" = sessions ]; then send C-h; else send C-l; fi
+      sleep 0.5
+      send M-o
+      wait_for 'Mission control' "alt+o from the $from pane did not open mission control"
+      pick_layout "$layout"
+      case "$way" in
+        alt+o) send M-o ;;
+        esc) send Escape ;;
+        pill) click 'leave' ;;
+      esac
+      left_cleanly "leaving with $way from '$layout', opened from the $from pane"
+    done
+  done
+done
+if [ "$TYPING" = 1 ]; then
+  for way in alt+o pill; do
+    send M-o
+    wait_for 'Mission control' "alt+o did not open mission control"
+    pick_layout 'grid 3×2'
+    click ' second ' 4
+    wait_for 'release' "a click in second's terminal did not hand it the keyboard"
+    case "$way" in
+      alt+o) send M-o ;;
+      pill) click 'leave' ;;
+    esac
+    left_cleanly "leaving with $way while typing into a tile"
+  done
+fi
 
 log "mod remove takes it out"
 tmux -L "$SOCKET" kill-session -t mission

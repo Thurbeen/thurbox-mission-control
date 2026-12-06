@@ -563,17 +563,22 @@ local function zoom(id)
   command("focus", { text = "agent" })
 end
 
+local function leave()
+  state.cursor = nil
+  release()
+  command("focus", { text = "agent" })
+end
+
 local ACTIONS = {
   ["mission.toggle"] = function()
-    state.cursor = nil
-    release()
-    command("focus", { text = NAME, toggle = true })
+    if state.open then
+      leave()
+    else
+      state.cursor = nil
+      command("focus", { text = NAME })
+    end
   end,
-  ["mission.leave"] = function()
-    state.cursor = nil
-    release()
-    command("focus", { text = NAME, toggle = true })
-  end,
+  ["mission.leave"] = leave,
   ["mission.first"] = function()
     local list = sessions()
     state.cursor = list[1] and list[1].id
@@ -802,8 +807,10 @@ return {
       return
     end
     if payload.to == NAME then
+      state.open = true
       hide_session_column()
     elseif payload.from == NAME then
+      state.open = nil
       release()
       restore_session_column()
     end
