@@ -23,8 +23,8 @@ thurbox-cli mod check
 
 `thurbox-cli mod update` fetches a newer version.
 
-No layout edit. The pane is a switch alternate of the `center` slot, so the
-agent pane stays the default until you press `alt+o`. A `Mission` pill in the
+It needs no layout edit. The pane is a switch alternate of the `center` slot,
+so the agent pane stays the default until you press `alt+o`. A `Mission` pill in the
 action band names the key. While mission control is open, the session list
 folds away; it comes back when you leave.
 
@@ -44,8 +44,8 @@ folds away; it comes back when you leave.
 | none | `mission.engage` | Type into the selected tile's session |
 | none | `mission.release` | Give the keys back to tile navigation |
 
-Every key is declared in the pane, so you can rebind it in `ui.json`
-`bindings` or with `F1`. thurbox's `Ctrl+P` palette lists every action above. The footer
+Every key is declared in the pane, so you can rebind it with `F1`, which saves
+to `ui.json`. thurbox's `Ctrl+P` palette lists every action above. The footer
 shows the keys that work now, and each footer pill is a button.
 
 Mouse:
@@ -80,7 +80,7 @@ thurbox-cli mod remove git+https://github.com/Thurbeen/thurbox-mission-control
 ## Requirements
 
 - thurbox 3.38.0 or later. Typing into a tile also needs a thurbox that
-  publishes `thurbox.focused_surfaces`.
+  publishes `thurbox.focused_surfaces`; no release up to 3.40.0 does.
 - Linux or macOS.
 - No capability. The pane reads sessions, metrics and the theme from the
   snapshot, and writes only the selection, the focus and whether the session
@@ -99,7 +99,7 @@ Reads:
 | `thurbox.sessions` | the session list: `id`, `name`, `status`, `status_since_ms`, `status_source`, `activity`, `notification`, `repo`, `place`, `host`, `agent`, `detected_agent`, `reports_as` |
 | `thurbox.metrics.sessions[id].agent.context_used_percent` | number, 0 to 100, for the context gauge |
 | `thurbox.focused_surfaces` | `true` when thurbox can route keys to a tile; anything else turns typing in place off |
-| `thurbox.hover.id` | the element under the pointer, for the wheel |
+| `thurbox.hover.id` | the element under the pointer: the wheel scrolls that tile's terminal, and the tile's border lights up |
 | `store.selected` | the selected session id, where the cursor starts |
 | Event `focus.pane` | `from` and `to` pane names, to know when it opens and closes |
 
@@ -143,8 +143,12 @@ capability and exposes no file or CLI.
 
 ```sh
 selene . && stylua --check .
+tests/independence.sh
 tests/e2e/mission_control.sh
 ```
+
+`tests/independence.sh` fails if a tracked file links to another mod's
+repository or `require`s one, or if this README has no `## Interface` section.
 
 The e2e installs the mod from git into a real thurbox with two Fleet sessions,
 under a throwaway HOME. It needs tmux, python3, git and the thurbox release
