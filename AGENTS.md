@@ -14,8 +14,8 @@ Read README.md first.
 
 - The pane declares no capability. It reads the snapshot and writes only the
   selection, the focus and whether the session list is shown.
-- Theme roles only, no colours. Every key is declared in the pane and follows
-  the shared keymap of the thurbox look mods; `alt+o` is its only global key.
+- Theme roles only, no colours. Every key is declared in the pane; `alt+o` is
+  its only global key.
 - Typing into a tile is gated on `thurbox.focused_surfaces`. On a thurbox
   without it the pane claims every key, so none reaches a session.
 - The mod VM has no `os`, `io` or clock. `selene .` checks the sandbox
@@ -29,6 +29,7 @@ Read README.md first.
 | --- | --- |
 | `selene . && stylua --check .` | The Lua is sound and stays in the sandbox |
 | `tests/e2e/mission_control.sh` | The pane in a real thurbox against a real Fleet |
+| `tests/independence.sh` | No other mod is named or reached; README documents the Interface |
 
 The e2e runs under a throwaway HOME and refuses an interface outside it. Keep
 that guard.

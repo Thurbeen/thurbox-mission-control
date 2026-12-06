@@ -45,8 +45,7 @@ filmstrip's small tiles are always compact.
 ## Keys
 
 All of them are declared in the mod, so `ui.json` `bindings` or `F1` can rebind
-them, and thurbox's `Ctrl+P` palette lists them. They follow the keymap
-the thurbox look mods share.
+them, and thurbox's `Ctrl+P` palette lists them.
 
 | Key | What it does |
 |---|---|
@@ -103,6 +102,44 @@ installed mod that handles clicks. Each click here also has a palette action.
 - The context gauge appears only for agents that report context use.
 - A tile you type into is the session's real terminal. Answer a blocked prompt
   there the way you would in the agent pane.
+
+## Interface
+
+The pane knows no other mod. This is everything it reads and offers, for
+anyone wiring it to something else.
+
+Reads:
+
+| Input | Shape |
+| --- | --- |
+| `thurbox.sessions` | the session list: `id`, `name`, `status`, `status_since_ms`, `status_source`, `activity`, `notification`, `repo`, `place`, `host`, `agent`, `detected_agent`, `reports_as` |
+| `thurbox.metrics.sessions[id].agent.context_used_percent` | number, 0 to 100, for the context gauge |
+| `thurbox.focused_surfaces` | `true` when thurbox can route keys to a tile; anything else turns typing in place off |
+| `thurbox.hover.id` | the element under the pointer, for the wheel |
+| `store.selected` | the selected session id, where the cursor starts |
+| Event `focus.pane` | `from` and `to` pane names, to know when it opens and closes |
+
+Offers:
+
+| Output | Shape |
+| --- | --- |
+| Pane | `mission-control`, a `switch` alternate of the `center` slot |
+| Actions | `mission.toggle`, `mission.leave`, `mission.left`, `mission.right`, `mission.up`, `mission.down`, `mission.first`, `mission.last`, `mission.page_up`, `mission.page_down`, `mission.variant`, `mission.zoom`, `mission.next_blocked`, `mission.engage`, `mission.release`, all in the command palette |
+| Addressed actions | `mission.select`, `mission.engage_session`, `mission.open`, each with a required string arg `session` (a session id) |
+| Key | `alt+o`, global, runs `mission.toggle`; the others work only in the pane |
+| Pill | **Mission**, runs `mission.toggle` |
+
+Writes:
+
+| Output | Shape |
+| --- | --- |
+| `store.selected` | thurbox's own selection key, set to a session id when `enter`, a double click or `mission.open` opens it |
+| `store["mission.hid_sessions"]` | `true` while it has hidden the session list, `nil` after it shows it again |
+| Focus | `command("focus", { text = "mission-control" })` to open, `{ text = "agent" }` to leave or open a session |
+| Session list | hides the `sessions` panel when it opens, shows it again when it closes, only if it was shown |
+
+Its other state lives in its own `state`. It runs no program, declares no
+capability and exposes no file or CLI.
 
 ## Tests
 
