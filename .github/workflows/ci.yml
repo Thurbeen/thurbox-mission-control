@@ -41,6 +41,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: tests/independence.sh
 
+  media:
+    name: Media
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: No media is committed
+        run: |
+          if git ls-files | grep -iE '\.(png|jpe?g|gif|webp|bmp|tiff?|mp4|webm|mov|mkv|avi|cast)$|(^|/)(media|captures)/'; then
+            echo "Media belong in release assets, not in the repository." >&2
+            exit 1
+          fi
+
   e2e:
     name: End to end
     runs-on: ubuntu-latest
