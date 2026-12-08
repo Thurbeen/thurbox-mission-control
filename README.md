@@ -21,7 +21,8 @@ thurbox-cli mod install git+https://github.com/Thurbeen/thurbox-mission-control
 thurbox-cli mod check
 ```
 
-`thurbox-cli mod update` fetches a newer version.
+`thurbox-cli mod update` fetches a newer version. `RECIPE.md` tells the agent
+that installs the mod what it needs and offers.
 
 It needs no layout edit. The pane is a switch alternate of the `center` slot,
 so the agent pane stays the default until you press `alt+o`. A `Mission` pill in the
@@ -145,11 +146,14 @@ capability and exposes no file or CLI.
 ```sh
 selene . && stylua --check .
 tests/independence.sh
+tests/recipe.sh
 tests/e2e/mission_control.sh
 ```
 
 `tests/independence.sh` fails if a tracked file links to another mod's
 repository or `require`s one, or if this README has no `## Interface` section.
+`tests/recipe.sh` checks that mod.toml's `[agent]` and RECIPE.md follow
+thurbox's recipe contract.
 
 The e2e installs the mod from git into a real thurbox with two Fleet sessions,
 under a throwaway HOME. It needs tmux, python3, git and the thurbox release

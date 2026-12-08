@@ -16,3 +16,6 @@ media = "https://github.com/Thurbeen/thurbox-mission-control/releases/download/v
 media_alt = "Six sessions as live tiles: alt+o opens the grid, v cycles three layouts, a click types into one tile, enter opens it"
 platforms = ["Linux", "macOS"]
 notes = "Global key alt+o. In the pane: h j k l or the arrows, g G, pageup pagedown, n, v, enter, esc; every key is rebindable. Declares no capability. Needs thurbox 3.38.0 or later; typing into a tile needs a thurbox that publishes thurbox.focused_surfaces."
+
+[agent]
+recipe = "RECIPE.md"

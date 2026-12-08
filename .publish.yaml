@@ -17,6 +17,7 @@ gate:
   - name: independence
     run:
       - tests/independence.sh
+      - tests/recipe.sh
   - name: e2e
     run:
       - tests/e2e/mission_control.sh
