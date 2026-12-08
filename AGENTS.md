@@ -30,6 +30,7 @@ Read README.md first.
 | `selene . && stylua --check .` | The Lua is sound and stays in the sandbox |
 | `tests/e2e/mission_control.sh` | The pane in a real thurbox against a real Fleet |
 | `tests/independence.sh` | No other mod is named or reached; README documents the Interface |
+| `tests/recipe.sh` | mod.toml's `[agent]` and RECIPE.md follow thurbox's recipe contract |
 
 The e2e runs under a throwaway HOME and refuses an interface outside it. Keep
 that guard.
