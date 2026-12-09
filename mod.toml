@@ -7,7 +7,7 @@
 # layout edit, and it asks for no capability.
 name = "mission-control"
 description = "Every session as a live tile: alt+o, three layouts, enter zooms"
-version = "v0.1.1"
+version = "v0.1.2"
 requires_thurbox = ">=3.38.0"
 pane = { source = "plugins/30_mission_control.lua", path = "mods/30_mission-control.lua" }
 
